@@ -4,3 +4,6 @@ rke2_version: "v1.31.9+rke2r1"
 
 # Bu degerler `make ansible-vars` ile terraform output'tan uretilir.
 # Asagidaki dosya git'e GIRMEZ (.gitignore'da).
+
+# tfvars'taki ssh_user ile AYNI olmak zorunda
+ansible_user: ansible

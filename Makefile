@@ -57,19 +57,17 @@ rotate-token: ## Token'i yenile (Senaryo 9)
 ansible-vars: ## Terraform ciktisini Ansible degiskenlerine cevir
 	@cd $(TFDIR) && terraform output -json ansible_vars \
 	  | jq -r 'to_entries | map("\(.key): \"\(.value)\"") | .[]' \
-	  > ../../ansible/group_vars/terraform.yml
-	@echo "---" | cat - ansible/group_vars/terraform.yml > /tmp/tfvars && mv /tmp/tfvars ansible/group_vars/terraform.yml
-	@echo ">>> ansible/group_vars/terraform.yml guncellendi (git'e girmez)"
+	  > ../../ansible/group_vars/all/terraform.yml
+	@echo "---" | cat - ansible/group_vars/all/terraform.yml > /tmp/tfvars && mv /tmp/tfvars ansible/group_vars/all/terraform.yml
+	@echo ">>> ansible/group_vars/all/terraform.yml guncellendi (git'e girmez)"
 
 .PHONY: inventory
 inventory: ## Dinamik envanteri goster
-	@cd ansible && GCP_PROJECT_ID=$$(cd ../$(TFDIR) && terraform output -json ansible_vars | jq -r .project_id) \
-	  ENVIRONMENT=$(ENV) ansible-inventory -i inventory/gcp.yml --graph
+	@cd ansible && ansible-inventory -i inventory/$(ENV).gcp.yml --graph
 
 .PHONY: playbook
 playbook: ansible-vars ## Cluster'i kur
-	@cd ansible && GCP_PROJECT_ID=$$(cd ../$(TFDIR) && terraform output -json ansible_vars | jq -r .project_id) \
-	  ENVIRONMENT=$(ENV) ansible-playbook site.yml
+	@cd ansible && ansible-playbook -i inventory/$(ENV).gcp.yml site.yml
 
 .PHONY: lint
 lint: ## Tum lint kontrolleri (CI'da da bunlar kosar)
@@ -91,3 +89,8 @@ cost: ## Kabaca aylik maliyet
 	@cd $(TFDIR) && echo "master: $$(grep master_count terraform.tfvars | grep -o '[0-9]*') x $$(grep master_machine_type terraform.tfvars | cut -d'"' -f2)" && \
 	 echo "worker: $$(grep worker_count terraform.tfvars | grep -o '[0-9]*') x $$(grep worker_machine_type terraform.tfvars | cut -d'"' -f2)" && \
 	 echo "+ LB + NAT + disk. Kesin rakam icin: infracost breakdown --path ."
+
+.PHONY: deps
+deps: ## Ansible bagimliliklari (bir kez)
+	pipx inject ansible google-auth requests google-auth-httplib2
+	cd ansible && ansible-galaxy collection install -r requirements.yml

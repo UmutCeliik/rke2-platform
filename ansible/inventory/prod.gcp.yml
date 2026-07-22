@@ -1,0 +1,24 @@
+---
+plugin: google.cloud.gcp_compute
+
+projects:
+  - servicedesk-aa2b7
+
+zones:
+  - europe-west1-b
+  - europe-west1-c
+  - europe-west1-d
+
+auth_kind: application
+
+hostnames:
+  - name
+
+groups:
+  masters: "(labels | default({})).get('role') == 'master' and (labels | default({})).get('environment') == 'prod'"
+  workers: "(labels | default({})).get('role') == 'worker' and (labels | default({})).get('environment') == 'prod'"
+  rke2_cluster: "(labels | default({})).get('environment') == 'prod'"
+
+compose:
+  ansible_host: networkInterfaces[0].accessConfigs[0].natIP | default(networkInterfaces[0].networkIP)
+  private_ip: networkInterfaces[0].networkIP

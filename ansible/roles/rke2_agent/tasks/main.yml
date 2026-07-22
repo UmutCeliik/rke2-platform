@@ -26,6 +26,7 @@
     dest: /etc/rancher/rke2/config.yaml
     mode: "0600"
   no_log: true
+  notify: restart rke2-agent
 
 - name: RKE2 agent kurulumu
   ansible.builtin.shell: |

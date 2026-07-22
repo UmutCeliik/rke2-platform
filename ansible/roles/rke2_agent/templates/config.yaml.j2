@@ -2,5 +2,3 @@ server: https://{{ cp_lb_ip }}:9345
 token: {{ token_fetch.stdout }}
 node-name: {{ inventory_hostname }}
 node-ip: {{ private_ip }}
-node-label:
-  - "node-role.kubernetes.io/worker=true"
