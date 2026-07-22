@@ -1,0 +1,10 @@
+---
+collections:
+  # Versiyon PINLENIR. "latest" ekip ortaminda reproducible degildir:
+  # senin makinende calisan playbook CI'da farkli surumle patlar.
+  - name: google.cloud
+    version: "1.4.1"
+  - name: community.general
+    version: "10.1.0"
+  - name: ansible.posix
+    version: "1.6.2"

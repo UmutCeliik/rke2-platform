@@ -1,0 +1,19 @@
+# State ASLA git'e girmez - sirlar acik metin durur
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+tfplan
+crash.log
+
+# Ortama ozel backend ayari
+backend.hcl
+
+# Terraform'dan uretilen, elle duzenlenmeyen dosyalar
+ansible/group_vars/terraform.yml
+ansible/kubeconfig-*.yaml
+
+# Sirlar
+*.pem
+*.key
+sa-key*.json

@@ -1,0 +1,27 @@
+{% if not is_first_server %}
+server: https://{{ cp_lb_ip }}:9345
+{% endif %}
+token: {{ token_fetch.stdout }}
+node-name: {{ inventory_hostname }}
+node-ip: {{ private_ip }}
+
+# LB IP'si sertifikada olmazsa kubeconfig TLS hatasi verir - en sik hata budur.
+tls-san:
+  - {{ cp_lb_ip }}
+{% for h in groups['masters'] %}
+  - {{ hostvars[h].private_ip }}
+{% if hostvars[h].ansible_host != hostvars[h].private_ip %}
+  - {{ hostvars[h].ansible_host }}
+{% endif %}
+{% endfor %}
+
+write-kubeconfig-mode: "0600"
+etcd-snapshot-schedule-cron: "0 */6 * * *"
+etcd-snapshot-retention: 10
+
+# Denetim izi - kim neyi ne zaman degistirdi
+audit-policy-file: /etc/rancher/rke2/audit-policy.yaml
+
+# Control plane'e uygulama schedule edilmesin
+node-taint:
+  - "CriticalAddonsOnly=true:NoExecute"

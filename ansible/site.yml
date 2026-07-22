@@ -1,0 +1,40 @@
+---
+- name: Node hazirligi
+  hosts: rke2_cluster
+  become: true
+  roles:
+    - common
+
+# serial: 1 KRITIK. Ayni anda iki etcd uyesi eklemek quorum'u bozar.
+- name: RKE2 control plane
+  hosts: masters
+  become: true
+  serial: 1
+  roles:
+    - rke2_server
+
+- name: RKE2 worker
+  hosts: workers
+  become: true
+  roles:
+    - rke2_agent
+
+- name: Kubeconfig'i indir
+  hosts: masters[0]
+  become: true
+  gather_facts: false
+  tasks:
+    - name: kubeconfig'i oku
+      ansible.builtin.slurp:
+        src: /etc/rancher/rke2/rke2.yaml
+      register: kc
+
+    - name: Lokale yaz
+      ansible.builtin.copy:
+        # Internal LB IP'sine laptop'tan erisilemez; ilk master'in public IP'si yazilir.
+        # tls-san sayesinde sertifika ikisini de kapsar.
+        content: "{{ kc.content | b64decode | replace('127.0.0.1', ansible_host) }}"
+        dest: "{{ playbook_dir }}/kubeconfig-{{ env_name }}.yaml"
+        mode: "0600"
+      delegate_to: localhost
+      become: false

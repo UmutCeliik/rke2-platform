@@ -1,0 +1,43 @@
+---
+# Dinamik envanter: statik inventory.ini YOK.
+# Ansible node listesini dogrudan GCP API'sinden, ETIKETLERE gore ceker.
+#
+# Neden onemli: Terraform bir node ekledi/sildiyse envanter kendiliginden guncel olur.
+# Ekip ortaminda "senin inventory dosyan eski" diye bir sorun kalmaz.
+#
+# Kullanim: ansible-inventory -i inventory/gcp.yml --graph
+
+plugin: google.cloud.gcp_compute
+projects:
+  - "{{ lookup('env', 'GCP_PROJECT_ID') }}"
+zones:
+  - europe-west1-b
+  - europe-west1-c
+  - europe-west1-d
+
+auth_kind: application
+
+# Sadece ilgili ortamin node'lari
+filters:
+  - labels.managed-by = terraform
+  - labels.environment = "{{ lookup('env', 'ENVIRONMENT') | default('dev', true) }}"
+
+hostnames:
+  - name
+
+keyed_groups:
+  # labels.role=master  -> "masters" grubu
+  - key: labels.role
+    prefix: ""
+    separator: ""
+  - key: labels.environment
+    prefix: env
+
+groups:
+  masters: "'master' in (labels.role | default(''))"
+  workers: "'worker' in (labels.role | default(''))"
+  rke2_cluster: "'rke2' in (labels['cluster-name'] | default(''))"
+
+compose:
+  ansible_host: networkInterfaces[0].accessConfigs[0].natIP | default(networkInterfaces[0].networkIP)
+  private_ip: networkInterfaces[0].networkIP

@@ -1,0 +1,41 @@
+---
+- name: Token'i Secret Manager'dan cek
+  ansible.builtin.shell: |
+    set -euo pipefail
+    AT=$(curl -sf -H "Metadata-Flavor: Google" \
+      "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token" \
+      | jq -r .access_token)
+    curl -sf -H "Authorization: Bearer ${AT}" \
+      "https://secretmanager.googleapis.com/v1/projects/{{ project_id }}/secrets/{{ token_secret_id }}/versions/latest:access" \
+      | jq -r .payload.data | base64 -d
+  args:
+    executable: /bin/bash
+  register: token_fetch
+  changed_when: false
+  no_log: true
+
+- name: RKE2 config dizini
+  ansible.builtin.file:
+    path: /etc/rancher/rke2
+    state: directory
+    mode: "0750"
+
+- name: Agent config
+  ansible.builtin.template:
+    src: config.yaml.j2
+    dest: /etc/rancher/rke2/config.yaml
+    mode: "0600"
+  no_log: true
+
+- name: RKE2 agent kurulumu
+  ansible.builtin.shell: |
+    curl -sfL https://get.rke2.io | INSTALL_RKE2_VERSION="{{ rke2_version }}" INSTALL_RKE2_TYPE="agent" sh -
+  args:
+    creates: /usr/local/bin/rke2
+
+- name: rke2-agent baslat
+  ansible.builtin.systemd:
+    name: rke2-agent
+    state: started
+    enabled: true
+    daemon_reload: true

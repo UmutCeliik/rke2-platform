@@ -1,0 +1,15 @@
+# Gercek ekipte bu dosya, degisikligin kimin onayindan gecmesi gerektigini belirler.
+# Tek kisiyken bile yazmakta fayda var: hangi dosyanin "tehlikeli" oldugunu isaretler.
+
+# Varsayilan
+*                       @compro
+
+# Ag ve guvenlik degisiklikleri en yuksek riskli olanlar
+/modules/network/       @compro @platform-team
+/modules/firewall/      @compro @security-team
+
+# Prod ortami her zaman iki onay ister
+/environments/prod/     @compro @platform-team
+
+# Mimari kararlar tartisilarak degisir
+/docs/adr/              @compro @platform-team
